@@ -1,0 +1,33 @@
+{
+  "name": "@trade-bot/worker",
+  "type": "module",
+  "main": "dist/index.js",
+  "scripts": {
+    "build": "bunx tsdown",
+    "typecheck": "tsc -p tsconfig.json",
+    "dev": "bun run --hot src/index.ts",
+    "start": "bun run src/index.ts",
+    "test": "bun test",
+    "docker:build": "docker build -t trade-bot-worker -f Dockerfile ../..",
+    "docker:run": "docker run -d --name trade-bot-worker --env-file .env trade-bot-worker",
+    "docker:logs": "docker logs -f trade-bot-worker",
+    "docker:stop": "docker stop trade-bot-worker && docker rm trade-bot-worker"
+  },
+  "dependencies": {
+    "@trade-bot/db": "workspace:*",
+    "@trade-bot/logger": "workspace:*",
+    "@trade-bot/redis": "workspace:*",
+    "@trade-bot/types": "workspace:*",
+    "@trade-bot/utils": "workspace:*",
+    "axios": "^1.13.2",
+    "dotenv": "^17.2.2",
+    "drizzle-orm": "^0.44.5",
+    "ioredis": "^5.8.2",
+    "zod": "^4.1.13"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.2.21",
+    "tsdown": "^0.15.0",
+    "typescript": "^5.9.2"
+  }
+}

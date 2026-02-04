@@ -1,0 +1,66 @@
+# Olympus Worker - Docker Compose for Dokploy Deployment
+#
+# Deploy via Dokploy:
+# 1. Create new Compose service in Dokploy
+# 2. Set Compose Path: apps/worker/docker-compose.yml
+# 3. Configure environment variables in Dokploy UI
+# 4. Deploy
+#
+# Local testing:
+# docker compose --env-file .env up --build
+
+services:
+  olympus-worker:
+    build:
+      context: ../..
+      dockerfile: apps/worker/Dockerfile
+      args:
+        NPM_TASKFORCESH_TOKEN: ${NPM_TASKFORCESH_TOKEN}
+    container_name: olympus-worker
+    restart: unless-stopped
+    networks:
+      - dokploy-network
+    environment:
+      # Database
+      - DATABASE_URL_DIRECT=${DATABASE_URL_DIRECT}
+      # Redis
+      - REDIS_URL=${REDIS_URL}
+      # Dome API
+      - DOME_API_KEY=${DOME_API_KEY}
+      # Privy Authentication
+      - PRIVY_APP_ID=${PRIVY_APP_ID}
+      - PRIVY_APP_SECRET=${PRIVY_APP_SECRET}
+      - PRIVY_SIGNER_ID=${PRIVY_SIGNER_ID}
+      - PRIVY_SIGNER_PRIVATE_KEY=${PRIVY_SIGNER_PRIVATE_KEY}
+      # Blockchain
+      - RPC_URL=${RPC_URL}
+      - CHAIN_ID=${CHAIN_ID:-137}
+      # Polymarket
+      - CLOB_API_HOST=${CLOB_API_HOST:-https://clob.polymarket.com}
+      # Node Environment
+      - NODE_ENV=production
+    volumes:
+      - ./logs:/app/apps/worker/logs
+    healthcheck:
+      test: ["CMD", "pm2", "list"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          memory: 2G
+          cpus: "2"
+        reservations:
+          memory: 1G
+          cpus: "1"
+    logging:
+      driver: json-file
+      options:
+        max-size: "50m"
+        max-file: "3"
+
+networks:
+  dokploy-network:
+    external: true
